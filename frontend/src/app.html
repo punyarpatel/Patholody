@@ -6,7 +6,7 @@
         <path d="M11.5 6h5v5.5H22v5h-5.5V22h-5v-5.5H6v-5h5.5V6z" fill="#ffffff"></path>
       </svg>
       <div>
-        <h2>PathoCare</h2>
+        <h2>Patholody<span>+</span></h2>
         <small>LAB MANAGEMENT</small>
       </div>
     </div>
@@ -37,7 +37,7 @@
   <main class="workspace">
     <header class="page-header">
       <div>
-        <small class="breadcrumb">PATHOCARE / {{ modules[page].title.toUpperCase() }}</small>
+        <small class="breadcrumb">PATHOLODY+ / {{ modules[page].title.toUpperCase() }}</small>
         <h1>{{ modules[page].title }}</h1>
         <p>{{ modules[page].subtitle }}</p>
       </div>
@@ -361,30 +361,21 @@
       </section>
 
       <div class="modal-backdrop" *ngIf="report as r" (click)="report = null">
-        <section
-          id="report"
-          class="card report-card report-modal"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="report-title"
-          (click)="$event.stopPropagation()"
-        >
+        <section id="report" class="card report-card report-modal" role="dialog" aria-modal="true"
+          aria-labelledby="report-title" (click)="$event.stopPropagation()">
           <div class="report-header">
             <div>
-              <small class="breadcrumb">PATHOCARE DIAGNOSTICS</small>
+              <small class="breadcrumb">PATHOLODY+ DIAGNOSTICS</small>
               <h2 id="report-title">Pathology Lab Report</h2>
             </div>
             <div class="report-head-right">
               <span class="badge badge-complete">COMPLETED</span>
-              <button
-                type="button"
-                class="modal-close"
-                (click)="report = null"
-                aria-label="Close report dialog"
-                title="Close"
-              >
+              <button type="button" class="modal-close" (click)="report = null" aria-label="Close report dialog"
+                title="Close">
                 <svg viewBox="0 0 20 20" aria-hidden="true">
-                  <path d="M5.3 5.3a1 1 0 0 1 1.4 0L10 8.6l3.3-3.3a1 1 0 1 1 1.4 1.4L11.4 10l3.3 3.3a1 1 0 0 1-1.4 1.4L10 11.4l-3.3 3.3a1 1 0 0 1-1.4-1.4L8.6 10 5.3 6.7a1 1 0 0 1 0-1.4z" fill="currentColor"></path>
+                  <path
+                    d="M5.3 5.3a1 1 0 0 1 1.4 0L10 8.6l3.3-3.3a1 1 0 1 1 1.4 1.4L11.4 10l3.3 3.3a1 1 0 0 1-1.4 1.4L10 11.4l-3.3 3.3a1 1 0 0 1-1.4-1.4L8.6 10 5.3 6.7a1 1 0 0 1 0-1.4z"
+                    fill="currentColor"></path>
                 </svg>
               </button>
             </div>
