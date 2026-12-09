@@ -50,6 +50,14 @@ class Api {
   post<T>(path: string, data: unknown): Promise<T> {
     return firstValueFrom(this.http.post<T>(this.base + path, data));
   }
+
+  put<T>(path: string, data: unknown): Promise<T> {
+    return firstValueFrom(this.http.put<T>(this.base + path, data));
+  }
+
+  delete(path: string): Promise<void> {
+    return firstValueFrom(this.http.delete<void>(this.base + path));
+  }
 }
 
 @Component({
@@ -81,6 +89,7 @@ class App implements OnDestroy {
   error = '';
   loading = false;
   busy = false;
+  editingTestId: number | null = null;
 
   test = {
     name: '',
@@ -143,6 +152,7 @@ class App implements OnDestroy {
   async open(targetPage: number): Promise<void> {
     this.page = targetPage;
     this.report = null;
+    this.editingTestId = null;
     this.dismissNotice();
     this.loading = true;
     try {
@@ -245,7 +255,13 @@ class App implements OnDestroy {
           normalRange: this.test.normalRange.trim(),
           price: this.test.price
         };
-        await this.api.post<Test>('/tests', payload);
+        const isEditing = this.editingTestId !== null;
+        if (isEditing) {
+          await this.api.put<Test>(`/tests/${this.editingTestId}`, payload);
+        } else {
+          await this.api.post<Test>('/tests', payload);
+        }
+        this.editingTestId = null;
         this.search = '';
         form.resetForm({
           name: '',
@@ -255,7 +271,7 @@ class App implements OnDestroy {
           price: null
         });
         await Promise.all([this.fetchTests(), this.refreshSummary()]);
-        this.message = 'Pathology test added to catalogue.';
+        this.message = isEditing ? 'Pathology test updated.' : 'Pathology test added to catalogue.';
       } else if (kind === 1) {
         const payload = {
           patientName: this.order.patientName.trim(),
@@ -289,6 +305,51 @@ class App implements OnDestroy {
         this.report = saved;
         this.message = 'Result recorded and order marked COMPLETED.';
       }
+    } catch (e) {
+      this.fail(e);
+    } finally {
+      this.busy = false;
+    }
+  }
+
+  editTest(t: Test): void {
+    this.editingTestId = t.id;
+    this.test = {
+      name: t.name,
+      code: t.code,
+      sampleType: t.sampleType,
+      normalRange: t.normalRange,
+      price: t.price
+    };
+    this.dismissNotice();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  cancelEdit(form: NgForm): void {
+    this.editingTestId = null;
+    form.resetForm({
+      name: '',
+      code: '',
+      sampleType: '',
+      normalRange: '',
+      price: null
+    });
+    this.dismissNotice();
+  }
+
+  async deleteTest(t: Test, form: NgForm): Promise<void> {
+    if (this.busy || !window.confirm(`Remove test "${t.name}" (${t.code})?`)) {
+      return;
+    }
+    this.busy = true;
+    this.dismissNotice();
+    try {
+      await this.api.delete(`/tests/${t.id}`);
+      if (this.editingTestId === t.id) {
+        this.cancelEdit(form);
+      }
+      await Promise.all([this.fetchTests(), this.refreshSummary()]);
+      this.message = `Removed test: ${t.name} (${t.code}).`;
     } catch (e) {
       this.fail(e);
     } finally {

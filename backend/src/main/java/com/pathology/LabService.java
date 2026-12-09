@@ -47,20 +47,46 @@ public class LabService {
         return value == null ? null : value.trim();
     }
 
-    public PathologyTest addTest(PathologyTest t) {
-        require(t != null, "Test payload is required");
+    private static void applyTestFields(PathologyTest target, PathologyTest source) {
+        require(source != null, "Test payload is required");
         require(
-                filled(t.name) && filled(t.code) && filled(t.sampleType) && filled(t.normalRange)
-                        && t.price != null && t.price.signum() >= 0,
+                filled(source.name) && filled(source.code) && filled(source.sampleType)
+                        && filled(source.normalRange) && source.price != null && source.price.signum() >= 0,
                 "All test fields are required and price must be non-negative"
         );
-        t.id = null;
-        t.name = clean(t.name);
-        t.code = clean(t.code).toUpperCase();
-        t.sampleType = clean(t.sampleType);
-        t.normalRange = clean(t.normalRange);
-        require(!tests.existsByCode(t.code), "Test code already exists");
-        return tests.save(t);
+        target.name = clean(source.name);
+        target.code = clean(source.code).toUpperCase();
+        target.sampleType = clean(source.sampleType);
+        target.normalRange = clean(source.normalRange);
+        target.price = source.price;
+    }
+
+    public PathologyTest addTest(PathologyTest t) {
+        PathologyTest entity = new PathologyTest();
+        applyTestFields(entity, t);
+        require(!tests.existsByCode(entity.code), "Test code already exists");
+        return tests.save(entity);
+    }
+
+    public PathologyTest updateTest(Long id, PathologyTest t) {
+        PathologyTest existing = tests.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Test not found"));
+        applyTestFields(existing, t);
+        require(!tests.existsByCodeAndIdNot(existing.code, id), "Test code already exists");
+        return tests.save(existing);
+    }
+
+    public void deleteTest(Long id) {
+        if (!tests.existsById(id)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Test not found");
+        }
+        if (orders.existsByTestId(id)) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Cannot remove test because patient orders reference it"
+            );
+        }
+        tests.deleteById(id);
     }
 
     public record OrderInput(String patientName, String phone, Long testId, LocalDate orderDate) {

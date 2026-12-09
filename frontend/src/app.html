@@ -26,7 +26,8 @@
       </button>
       <button type="button" [class.active]="page === 2" (click)="open(2)">
         <svg viewBox="0 0 20 20" aria-hidden="true">
-          <path d="M8.5 13.4 4.8 9.7l1.4-1.4 2.3 2.3 5.3-5.3 1.4 1.4-6.7 6.7zM4 15h12v2H4v-2z" fill="currentColor"></path>
+          <path d="M8.5 13.4 4.8 9.7l1.4-1.4 2.3 2.3 5.3-5.3 1.4 1.4-6.7 6.7zM4 15h12v2H4v-2z" fill="currentColor">
+          </path>
         </svg>
         <span>Result Entry</span>
       </button>
@@ -67,7 +68,8 @@
 
     <div class="alert success" *ngIf="message" role="status">
       <span>{{ message }}</span>
-      <button type="button" class="alert-close" (click)="dismissNotice()" aria-label="Dismiss notification">Dismiss</button>
+      <button type="button" class="alert-close" (click)="dismissNotice()"
+        aria-label="Dismiss notification">Dismiss</button>
     </div>
 
     <div class="alert error" *ngIf="error" role="alert">
@@ -79,42 +81,55 @@
     <ng-container *ngIf="page === 0">
       <section class="card">
         <div class="card-head">
-          <h2>Add Pathology Test</h2>
+          <h2>{{ editingTestId !== null ? 'Edit Pathology Test' : 'Add Pathology Test' }}</h2>
         </div>
         <form #tf="ngForm" (ngSubmit)="save(0, tf)" novalidate>
           <div class="field">
             <label for="test-name">Test name</label>
-            <input id="test-name" name="name" [(ngModel)]="test.name" #nameCtrl="ngModel" placeholder="e.g. Hemoglobin" required>
-            <small class="field-error" *ngIf="nameCtrl.invalid && (nameCtrl.dirty || nameCtrl.touched)">Test name is required.</small>
+            <input id="test-name" name="name" [(ngModel)]="test.name" #nameCtrl="ngModel" placeholder="e.g. Hemoglobin"
+              required>
+            <small class="field-error" *ngIf="nameCtrl.invalid && (nameCtrl.dirty || nameCtrl.touched)">Test name is
+              required.</small>
           </div>
 
           <div class="field">
             <label for="test-code">Test code</label>
-            <input id="test-code" name="code" [(ngModel)]="test.code" #codeCtrl="ngModel" placeholder="e.g. HB001" required>
-            <small class="field-error" *ngIf="codeCtrl.invalid && (codeCtrl.dirty || codeCtrl.touched)">Test code is required.</small>
+            <input id="test-code" name="code" [(ngModel)]="test.code" #codeCtrl="ngModel" placeholder="e.g. HB001"
+              required>
+            <small class="field-error" *ngIf="codeCtrl.invalid && (codeCtrl.dirty || codeCtrl.touched)">Test code is
+              required.</small>
           </div>
 
           <div class="field">
             <label for="sample-type">Sample type</label>
-            <input id="sample-type" name="sample" [(ngModel)]="test.sampleType" #sampleCtrl="ngModel" placeholder="e.g. Blood" required>
-            <small class="field-error" *ngIf="sampleCtrl.invalid && (sampleCtrl.dirty || sampleCtrl.touched)">Sample type is required.</small>
+            <input id="sample-type" name="sample" [(ngModel)]="test.sampleType" #sampleCtrl="ngModel"
+              placeholder="e.g. Blood" required>
+            <small class="field-error" *ngIf="sampleCtrl.invalid && (sampleCtrl.dirty || sampleCtrl.touched)">Sample
+              type is required.</small>
           </div>
 
           <div class="field">
             <label for="normal-range">Normal reference range</label>
-            <input id="normal-range" name="range" [(ngModel)]="test.normalRange" #rangeCtrl="ngModel" placeholder="e.g. 13-17 g/dL" required>
-            <small class="field-error" *ngIf="rangeCtrl.invalid && (rangeCtrl.dirty || rangeCtrl.touched)">Reference range is required.</small>
+            <input id="normal-range" name="range" [(ngModel)]="test.normalRange" #rangeCtrl="ngModel"
+              placeholder="e.g. 13-17 g/dL" required>
+            <small class="field-error" *ngIf="rangeCtrl.invalid && (rangeCtrl.dirty || rangeCtrl.touched)">Reference
+              range is required.</small>
           </div>
 
           <div class="field">
             <label for="test-price">Price (INR)</label>
-            <input id="test-price" type="number" min="0" step="0.01" name="price" [(ngModel)]="test.price" #priceCtrl="ngModel" placeholder="e.g. 150" required>
-            <small class="field-error" *ngIf="priceCtrl.invalid && (priceCtrl.dirty || priceCtrl.touched)">Enter a non-negative price.</small>
+            <input id="test-price" type="number" min="0" step="0.01" name="price" [(ngModel)]="test.price"
+              #priceCtrl="ngModel" placeholder="e.g. 150" required>
+            <small class="field-error" *ngIf="priceCtrl.invalid && (priceCtrl.dirty || priceCtrl.touched)">Enter a
+              non-negative price.</small>
           </div>
 
           <div class="form-actions">
             <button type="submit" class="btn primary" [disabled]="busy">
-              {{ busy ? 'Saving...' : 'Add Test' }}
+              {{ busy ? 'Saving...' : (editingTestId !== null ? 'Update Test' : 'Add Test') }}
+            </button>
+            <button type="button" class="btn secondary" *ngIf="editingTestId !== null" (click)="cancelEdit(tf)" [disabled]="busy">
+              Cancel
             </button>
           </div>
         </form>
@@ -127,13 +142,8 @@
             <span class="muted">{{ tests.length }} matching record(s)</span>
           </div>
           <div class="search-box">
-            <input
-              type="search"
-              aria-label="Search tests by name"
-              placeholder="Search by test name"
-              [(ngModel)]="search"
-              (ngModelChange)="onSearchChange()"
-            >
+            <input type="search" aria-label="Search tests by name" placeholder="Search by test name"
+              [(ngModel)]="search" (ngModelChange)="onSearchChange()">
             <button type="button" class="btn secondary" *ngIf="search" (click)="clearSearch()">Clear</button>
           </div>
         </div>
@@ -147,6 +157,7 @@
                 <th>Sample</th>
                 <th>Normal Range</th>
                 <th class="num">Price (INR)</th>
+                <th>Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -156,6 +167,12 @@
                 <td>{{ t.sampleType }}</td>
                 <td>{{ t.normalRange }}</td>
                 <td class="num">{{ t.price | number:'1.2-2' }}</td>
+                <td>
+                  <div class="table-actions">
+                    <button type="button" class="btn secondary btn-sm" (click)="editTest(t)" [disabled]="busy">Edit</button>
+                    <button type="button" class="btn danger btn-sm" (click)="deleteTest(t, tf)" [disabled]="busy">Remove</button>
+                  </div>
+                </td>
               </tr>
             </tbody>
           </table>
@@ -176,22 +193,16 @@
         <form #of="ngForm" (ngSubmit)="save(1, of)" novalidate>
           <div class="field">
             <label for="patient-name">Patient name</label>
-            <input id="patient-name" name="patient" [(ngModel)]="order.patientName" #patientCtrl="ngModel" placeholder="Full name" required>
-            <small class="field-error" *ngIf="patientCtrl.invalid && (patientCtrl.dirty || patientCtrl.touched)">Patient name is required.</small>
+            <input id="patient-name" name="patient" [(ngModel)]="order.patientName" #patientCtrl="ngModel"
+              placeholder="Full name" required>
+            <small class="field-error" *ngIf="patientCtrl.invalid && (patientCtrl.dirty || patientCtrl.touched)">Patient
+              name is required.</small>
           </div>
 
           <div class="field">
             <label for="patient-phone">Phone number</label>
-            <input
-              id="patient-phone"
-              name="phone"
-              type="tel"
-              pattern="^[0-9+\-\s()]{7,20}$"
-              [(ngModel)]="order.phone"
-              #phoneCtrl="ngModel"
-              placeholder="e.g. 9876543210"
-              required
-            >
+            <input id="patient-phone" name="phone" type="tel" pattern="^[0-9+\-\s()]{7,20}$" [(ngModel)]="order.phone"
+              #phoneCtrl="ngModel" placeholder="e.g. 9876543210" required>
             <small class="field-error" *ngIf="phoneCtrl.invalid && (phoneCtrl.dirty || phoneCtrl.touched)">
               Enter a valid 7 to 20 digit phone number.
             </small>
@@ -203,20 +214,24 @@
               <option [ngValue]="null">Select pathology test</option>
               <option *ngFor="let t of tests" [ngValue]="t.id">{{ t.name }} ({{ t.code }}) | INR {{ t.price }}</option>
             </select>
-            <small class="field-error" *ngIf="orderTestCtrl.invalid && (orderTestCtrl.dirty || orderTestCtrl.touched)">Select a pathology test.</small>
+            <small class="field-error"
+              *ngIf="orderTestCtrl.invalid && (orderTestCtrl.dirty || orderTestCtrl.touched)">Select a pathology
+              test.</small>
           </div>
 
           <div class="field">
             <label for="order-date">Order date</label>
             <input id="order-date" type="date" name="date" [(ngModel)]="order.orderDate" #dateCtrl="ngModel" required>
-            <small class="field-error" *ngIf="dateCtrl.invalid && (dateCtrl.dirty || dateCtrl.touched)">Order date is required.</small>
+            <small class="field-error" *ngIf="dateCtrl.invalid && (dateCtrl.dirty || dateCtrl.touched)">Order date is
+              required.</small>
           </div>
 
           <div class="form-actions wide">
             <button type="submit" class="btn primary" [disabled]="busy || tests.length === 0">
               {{ busy ? 'Creating...' : 'Create Order' }}
             </button>
-            <span class="muted" *ngIf="tests.length === 0">Add at least one test in Test Master before creating an order.</span>
+            <span class="muted" *ngIf="tests.length === 0">Add at least one test in Test Master before creating an
+              order.</span>
           </div>
         </form>
       </section>
@@ -275,7 +290,8 @@
                 {{ o.patientName }} | {{ o.test.name }} | {{ o.orderNumber }}
               </option>
             </select>
-            <small class="field-error" *ngIf="pendingCtrl.invalid && (pendingCtrl.dirty || pendingCtrl.touched)">Select a pending order.</small>
+            <small class="field-error" *ngIf="pendingCtrl.invalid && (pendingCtrl.dirty || pendingCtrl.touched)">Select
+              a pending order.</small>
           </div>
 
           <div class="context-strip wide" *ngIf="selected">
@@ -287,13 +303,16 @@
 
           <div class="field">
             <label for="result-value">Observed result value</label>
-            <input id="result-value" name="value" [(ngModel)]="result.resultValue" #resultCtrl="ngModel" placeholder="e.g. 14.5 g/dL" required>
-            <small class="field-error" *ngIf="resultCtrl.invalid && (resultCtrl.dirty || resultCtrl.touched)">Result value is required.</small>
+            <input id="result-value" name="value" [(ngModel)]="result.resultValue" #resultCtrl="ngModel"
+              placeholder="e.g. 14.5 g/dL" required>
+            <small class="field-error" *ngIf="resultCtrl.invalid && (resultCtrl.dirty || resultCtrl.touched)">Result
+              value is required.</small>
           </div>
 
           <div class="field">
             <label for="tech-notes">Technician notes</label>
-            <textarea id="tech-notes" name="notes" [(ngModel)]="result.technicianNotes" placeholder="Optional clinical observations"></textarea>
+            <textarea id="tech-notes" name="notes" [(ngModel)]="result.technicianNotes"
+              placeholder="Optional clinical observations"></textarea>
           </div>
 
           <div class="form-actions wide">

@@ -418,6 +418,29 @@ textarea {
   border-color: #a8c0c7;
 }
 
+.btn.danger {
+  background: #ffffff;
+  color: var(--error-text);
+  border-color: #f3b8b8;
+}
+
+.btn.danger:hover:not(:disabled) {
+  background: var(--error-bg);
+  border-color: #e59393;
+}
+
+.btn-sm {
+  padding: 5px 10px;
+  font-size: 12px;
+}
+
+.table-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
 .btn:disabled {
   opacity: 0.55;
   cursor: not-allowed;
