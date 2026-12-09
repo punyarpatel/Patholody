@@ -1,16 +1,16 @@
 :root {
-  --bg-canvas: #f6f8fa;
+  --bg-canvas: #eef2f6;
   --bg-surface: #ffffff;
   --bg-subtle: #f1f5f9;
-  --bg-sidebar: #ffffff;
-  --bg-sidebar-active: #eff6ff;
+  --bg-sidebar: #1e293b;
+  --bg-sidebar-active: #2c3a4f;
   --text-primary: #0f172a;
   --text-secondary: #475569;
-  --text-sidebar: #334155;
-  --border-color: #e2e8f0;
-  --accent: #1d4ed8;
-  --accent-hover: #1e40af;
-  --accent-indicator: #1d4ed8;
+  --text-sidebar: #cbd5e1;
+  --border-color: #d5dde7;
+  --accent: #2563eb;
+  --accent-hover: #1d4ed8;
+  --accent-indicator: #60a5fa;
   --status-pending-bg: #fffbeb;
   --status-pending-text: #b45309;
   --status-done-bg: #f0fdf4;
@@ -80,9 +80,9 @@ body {
   overflow-y: auto;
   flex-shrink: 0;
   background: var(--bg-sidebar);
-  color: var(--text-primary);
+  color: #ffffff;
   padding: 24px 16px;
-  border-right: 1px solid var(--border-color);
+  border-right: 1px solid #0f172a;
 }
 
 .brand {
@@ -91,7 +91,7 @@ body {
   gap: 12px;
   padding: 0 6px 22px;
   margin-bottom: 20px;
-  border-bottom: 1px solid var(--border-color);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
 }
 
 .brand-mark {
@@ -106,7 +106,7 @@ body {
   font-size: 19px;
   font-weight: 700;
   letter-spacing: -0.01em;
-  color: var(--text-primary);
+  color: #ffffff;
 }
 
 .brand h2 span {
@@ -119,7 +119,7 @@ body {
   font-size: 11px;
   line-height: 1.35;
   letter-spacing: 0.01em;
-  color: var(--text-secondary);
+  color: #94a3b8;
 }
 
 nav {
@@ -147,16 +147,16 @@ nav button {
 }
 
 nav button:hover {
-  background: #f8fafc;
-  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.07);
+  color: #ffffff;
   transform: translateX(2px);
 }
 
 nav button.active {
   background: var(--bg-sidebar-active);
-  border-color: #dbeafe;
+  border-color: rgba(255, 255, 255, 0.12);
   border-left-color: var(--accent-indicator);
-  color: var(--accent);
+  color: #ffffff;
   font-weight: 600;
   transform: none;
 }
