@@ -10,6 +10,7 @@
   --border-color: #d6e1e5;
   --accent: #0b6e66;
   --accent-hover: #095750;
+  --accent-indicator: #5eead4;
   --status-pending-bg: #fef3c7;
   --status-pending-text: #92400e;
   --status-done-bg: #dcfce7;
@@ -30,6 +31,37 @@ body {
   line-height: 1.5;
   color: var(--text-primary);
   background: var(--bg-canvas);
+}
+
+@keyframes panelEnter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes alertSlide {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes loadingSweep {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
 }
 
 .shell {
@@ -89,6 +121,7 @@ nav button {
   width: 100%;
   padding: 10px 12px;
   border: 1px solid transparent;
+  border-left: 3px solid transparent;
   border-radius: 6px;
   background: transparent;
   color: var(--text-sidebar);
@@ -96,18 +129,22 @@ nav button {
   font-weight: 500;
   text-align: left;
   cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 150ms ease;
 }
 
 nav button:hover {
   background: rgba(255, 255, 255, 0.08);
   color: #ffffff;
+  transform: translateX(2px);
 }
 
 nav button.active {
   background: var(--bg-sidebar-active);
-  border-color: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.14);
+  border-left-color: var(--accent-indicator);
   color: #ffffff;
   font-weight: 600;
+  transform: none;
 }
 
 nav button svg {
@@ -159,6 +196,13 @@ nav button svg {
   border: 1px solid var(--border-color);
   border-radius: 6px;
   padding: 14px 16px;
+  transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+}
+
+.stat-card:hover {
+  border-color: #a8c6cc;
+  box-shadow: 0 4px 12px rgba(15, 45, 55, 0.06);
+  transform: translateY(-1px);
 }
 
 .stat-label {
@@ -186,10 +230,13 @@ nav button svg {
   border-radius: 6px;
   margin-bottom: 16px;
   font-weight: 500;
+  animation: alertSlide 160ms ease-out;
 }
 
 .alert.loading {
-  background: var(--bg-subtle);
+  background: linear-gradient(90deg, var(--bg-subtle) 25%, #e2ecef 50%, var(--bg-subtle) 75%);
+  background-size: 200% 100%;
+  animation: loadingSweep 1.4s ease-in-out infinite;
   border: 1px solid var(--border-color);
   color: var(--text-secondary);
 }
@@ -214,6 +261,11 @@ nav button svg {
   padding: 3px 9px;
   font-size: 12px;
   cursor: pointer;
+  transition: background-color 140ms ease;
+}
+
+.alert-close:hover {
+  background: rgba(0, 0, 0, 0.06);
 }
 
 .card {
@@ -222,6 +274,8 @@ nav button svg {
   border-radius: 6px;
   padding: 20px 22px;
   margin-bottom: 20px;
+  animation: panelEnter 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: border-color 160ms ease, box-shadow 160ms ease;
 }
 
 .card-head {
@@ -276,12 +330,20 @@ textarea {
   font: inherit;
   color: var(--text-primary);
   background: #ffffff;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+input:hover,
+select:hover,
+textarea:hover {
+  border-color: #9cb4bc;
 }
 
 input:focus,
 select:focus,
 textarea:focus {
-  outline: 2px solid rgba(11, 110, 102, 0.22);
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(11, 110, 102, 0.16);
   border-color: var(--accent);
 }
 
@@ -293,6 +355,7 @@ textarea {
 .field-error {
   font-size: 12px;
   color: var(--error-text);
+  animation: alertSlide 140ms ease-out;
 }
 
 .form-actions {
@@ -320,6 +383,11 @@ textarea {
   font-weight: 600;
   cursor: pointer;
   border: 1px solid transparent;
+  transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease, transform 100ms ease;
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
 }
 
 .btn.primary {
@@ -329,6 +397,7 @@ textarea {
 
 .btn.primary:hover:not(:disabled) {
   background: var(--accent-hover);
+  box-shadow: 0 2px 8px rgba(11, 110, 102, 0.24);
 }
 
 .btn.secondary {
@@ -339,6 +408,7 @@ textarea {
 
 .btn.secondary:hover:not(:disabled) {
   background: var(--bg-subtle);
+  border-color: #a8c0c7;
 }
 
 .btn:disabled {
@@ -365,6 +435,7 @@ textarea {
   border: 1px solid var(--border-color);
   border-radius: 6px;
   font-size: 13px;
+  animation: alertSlide 150ms ease-out;
 }
 
 .table-wrap {
@@ -393,8 +464,12 @@ th {
   letter-spacing: 0.04em;
 }
 
+tbody tr {
+  transition: background-color 120ms ease;
+}
+
 tbody tr:hover {
-  background: #f9fbfc;
+  background: #f2f7f9;
 }
 
 .num {
@@ -438,7 +513,8 @@ tbody tr:hover {
 }
 
 .report-card {
-  border-color: #b7ccd3;
+  border-color: #a8c3cb;
+  box-shadow: 0 4px 16px rgba(15, 45, 55, 0.06);
 }
 
 .report-header {
@@ -519,6 +595,10 @@ tbody tr:hover {
     width: auto;
   }
 
+  nav button:hover {
+    transform: none;
+  }
+
   .workspace {
     padding: 18px 16px;
   }
@@ -534,6 +614,22 @@ tbody tr:hover {
 
   .form-actions {
     padding-top: 4px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .stat-card:hover,
+  nav button:hover,
+  .btn:active:not(:disabled) {
+    transform: none;
   }
 }
 
@@ -558,6 +654,8 @@ tbody tr:hover {
 
   #report {
     border: 0;
+    box-shadow: none;
+    animation: none;
     padding: 0;
     margin: 0;
   }
