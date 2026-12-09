@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { HttpClient, provideHttpClient } from '@angular/common/http';
-import { Component, Injectable, OnDestroy, inject } from '@angular/core';
+import { Component, HostListener, Injectable, OnDestroy, inject } from '@angular/core';
 import { FormsModule, NgForm } from '@angular/forms';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { firstValueFrom } from 'rxjs';
@@ -61,10 +61,8 @@ class Api {
 class App implements OnDestroy {
   private readonly api = inject(Api);
   private searchTimer: ReturnType<typeof setTimeout> | null = null;
-  private hideTimer: ReturnType<typeof setTimeout> | null = null;
 
   page = 0;
-  sidebarCollapsed = false;
   tests: Test[] = [];
   orders: Order[] = [];
   pending: Order[] = [];
@@ -122,49 +120,11 @@ class App implements OnDestroy {
 
   constructor() {
     void this.open(0);
-    this.scheduleAutoHide(4000);
   }
 
   ngOnDestroy(): void {
     if (this.searchTimer !== null) {
       clearTimeout(this.searchTimer);
-    }
-    this.cancelAutoHide();
-  }
-
-  showSidebar(): void {
-    this.cancelAutoHide();
-    this.sidebarCollapsed = false;
-  }
-
-  onSidebarLeave(): void {
-    this.scheduleAutoHide(2500);
-  }
-
-  toggleSidebar(): void {
-    if (this.sidebarCollapsed) {
-      this.showSidebar();
-      this.scheduleAutoHide(4000);
-    } else {
-      this.cancelAutoHide();
-      this.sidebarCollapsed = true;
-    }
-  }
-
-  private scheduleAutoHide(delay = 3500): void {
-    this.cancelAutoHide();
-    if (typeof window === 'undefined' || window.innerWidth <= 860) {
-      return;
-    }
-    this.hideTimer = setTimeout(() => {
-      this.sidebarCollapsed = true;
-    }, delay);
-  }
-
-  cancelAutoHide(): void {
-    if (this.hideTimer !== null) {
-      clearTimeout(this.hideTimer);
-      this.hideTimer = null;
     }
   }
 
@@ -187,9 +147,6 @@ class App implements OnDestroy {
     this.loading = true;
     try {
       await Promise.all([this.loadCurrentTab(targetPage), this.refreshSummary()]);
-      if (!this.sidebarCollapsed) {
-        this.scheduleAutoHide(1800);
-      }
     } catch (e) {
       this.fail(e);
     } finally {
@@ -347,6 +304,13 @@ class App implements OnDestroy {
   private fail(e: unknown): void {
     const err = e as { error?: { message?: string }; message?: string };
     this.error = err?.error?.message || err?.message || 'Request failed. Verify the backend server is running.';
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscape(): void {
+    if (this.report) {
+      this.report = null;
+    }
   }
 
   print(): void {
