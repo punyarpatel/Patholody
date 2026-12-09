@@ -1,5 +1,19 @@
 <div class="shell">
-  <aside class="sidebar">
+  <div
+    class="sidebar-hover-zone"
+    *ngIf="sidebarCollapsed"
+    (mouseenter)="showSidebar()"
+    aria-hidden="true"
+  ></div>
+
+  <aside
+    class="sidebar"
+    [class.collapsed]="sidebarCollapsed"
+    (mouseenter)="showSidebar()"
+    (mouseleave)="onSidebarLeave()"
+    (focusin)="cancelAutoHide()"
+    (focusout)="onSidebarLeave()"
+  >
     <div class="brand">
       <svg class="brand-mark" viewBox="0 0 28 28" aria-hidden="true">
         <rect width="28" height="28" rx="6" fill="#0b6e66"></rect>
@@ -35,10 +49,24 @@
 
   <main class="workspace">
     <header class="page-header">
-      <div>
-        <small class="breadcrumb">PATHOCARE / {{ modules[page].title.toUpperCase() }}</small>
-        <h1>{{ modules[page].title }}</h1>
-        <p>{{ modules[page].subtitle }}</p>
+      <div class="header-top">
+        <button
+          type="button"
+          class="btn secondary nav-toggle"
+          (click)="toggleSidebar()"
+          [attr.aria-expanded]="!sidebarCollapsed"
+          [title]="sidebarCollapsed ? 'Show navigation panel' : 'Hide navigation panel'"
+        >
+          <svg viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M3 5h14v1.8H3V5zm0 4.1h14v1.8H3V9.1zm0 4.1h14V15H3v-1.8z" fill="currentColor"></path>
+          </svg>
+          <span>{{ sidebarCollapsed ? 'Menu' : 'Hide Menu' }}</span>
+        </button>
+        <div>
+          <small class="breadcrumb">PATHOCARE / {{ modules[page].title.toUpperCase() }}</small>
+          <h1>{{ modules[page].title }}</h1>
+          <p>{{ modules[page].subtitle }}</p>
+        </div>
       </div>
     </header>
 

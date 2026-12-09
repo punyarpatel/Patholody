@@ -61,8 +61,10 @@ class Api {
 class App implements OnDestroy {
   private readonly api = inject(Api);
   private searchTimer: ReturnType<typeof setTimeout> | null = null;
+  private hideTimer: ReturnType<typeof setTimeout> | null = null;
 
   page = 0;
+  sidebarCollapsed = false;
   tests: Test[] = [];
   orders: Order[] = [];
   pending: Order[] = [];
@@ -120,11 +122,49 @@ class App implements OnDestroy {
 
   constructor() {
     void this.open(0);
+    this.scheduleAutoHide(4000);
   }
 
   ngOnDestroy(): void {
     if (this.searchTimer !== null) {
       clearTimeout(this.searchTimer);
+    }
+    this.cancelAutoHide();
+  }
+
+  showSidebar(): void {
+    this.cancelAutoHide();
+    this.sidebarCollapsed = false;
+  }
+
+  onSidebarLeave(): void {
+    this.scheduleAutoHide(2500);
+  }
+
+  toggleSidebar(): void {
+    if (this.sidebarCollapsed) {
+      this.showSidebar();
+      this.scheduleAutoHide(4000);
+    } else {
+      this.cancelAutoHide();
+      this.sidebarCollapsed = true;
+    }
+  }
+
+  private scheduleAutoHide(delay = 3500): void {
+    this.cancelAutoHide();
+    if (typeof window === 'undefined' || window.innerWidth <= 860) {
+      return;
+    }
+    this.hideTimer = setTimeout(() => {
+      this.sidebarCollapsed = true;
+    }, delay);
+  }
+
+  cancelAutoHide(): void {
+    if (this.hideTimer !== null) {
+      clearTimeout(this.hideTimer);
+      this.hideTimer = null;
     }
   }
 
@@ -147,6 +187,9 @@ class App implements OnDestroy {
     this.loading = true;
     try {
       await Promise.all([this.loadCurrentTab(targetPage), this.refreshSummary()]);
+      if (!this.sidebarCollapsed) {
+        this.scheduleAutoHide(1800);
+      }
     } catch (e) {
       this.fail(e);
     } finally {
