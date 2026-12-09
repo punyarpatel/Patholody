@@ -1,0 +1,393 @@
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 28 28" aria-hidden="true">
+        <rect width="28" height="28" rx="6" fill="#0b6e66"></rect>
+        <path d="M11.5 6h5v5.5H22v5h-5.5V22h-5v-5.5H6v-5h5.5V6z" fill="#ffffff"></path>
+      </svg>
+      <div>
+        <h2>PathoCare</h2>
+        <small>LAB MANAGEMENT</small>
+      </div>
+    </div>
+
+    <nav aria-label="Laboratory Modules">
+      <button type="button" [class.active]="page === 0" (click)="open(0)">
+        <svg viewBox="0 0 20 20" aria-hidden="true">
+          <path d="M4 4h12v3H4V4zm0 5h12v2H4V9zm0 4h8v3H4v-3z" fill="currentColor"></path>
+        </svg>
+        <span>Test Master</span>
+      </button>
+      <button type="button" [class.active]="page === 1" (click)="open(1)">
+        <svg viewBox="0 0 20 20" aria-hidden="true">
+          <path d="M5 3h10a1 1 0 0 1 1 1v13H4V4a1 1 0 0 1 1-1zm2 4v2h6V7H7zm0 4v2h6v-2H7z" fill="currentColor"></path>
+        </svg>
+        <span>Test Orders</span>
+      </button>
+      <button type="button" [class.active]="page === 2" (click)="open(2)">
+        <svg viewBox="0 0 20 20" aria-hidden="true">
+          <path d="M8.5 13.4 4.8 9.7l1.4-1.4 2.3 2.3 5.3-5.3 1.4 1.4-6.7 6.7zM4 15h12v2H4v-2z" fill="currentColor"></path>
+        </svg>
+        <span>Result Entry</span>
+      </button>
+    </nav>
+  </aside>
+
+  <main class="workspace">
+    <header class="page-header">
+      <div>
+        <small class="breadcrumb">PATHOCARE / {{ modules[page].title.toUpperCase() }}</small>
+        <h1>{{ modules[page].title }}</h1>
+        <p>{{ modules[page].subtitle }}</p>
+      </div>
+    </header>
+
+    <section class="stats-grid" aria-label="Laboratory Summary">
+      <article class="stat-card">
+        <span class="stat-label">Catalog Tests</span>
+        <strong class="stat-value">{{ summary.tests }}</strong>
+      </article>
+      <article class="stat-card">
+        <span class="stat-label">Today's Orders</span>
+        <strong class="stat-value">{{ summary.todayOrders }}</strong>
+      </article>
+      <article class="stat-card">
+        <span class="stat-label">Pending Results</span>
+        <strong class="stat-value">{{ summary.pendingOrders }}</strong>
+      </article>
+      <article class="stat-card">
+        <span class="stat-label">Completed Reports</span>
+        <strong class="stat-value">{{ summary.completedResults }}</strong>
+      </article>
+    </section>
+
+    <div class="alert loading" *ngIf="loading" role="status">
+      <span>Loading laboratory records...</span>
+    </div>
+
+    <div class="alert success" *ngIf="message" role="status">
+      <span>{{ message }}</span>
+      <button type="button" class="alert-close" (click)="dismissNotice()" aria-label="Dismiss notification">Dismiss</button>
+    </div>
+
+    <div class="alert error" *ngIf="error" role="alert">
+      <span>{{ error }}</span>
+      <button type="button" class="alert-close" (click)="dismissNotice()" aria-label="Dismiss error">Dismiss</button>
+    </div>
+
+    <!-- Screen 1: Test Master -->
+    <ng-container *ngIf="page === 0">
+      <section class="card">
+        <div class="card-head">
+          <h2>Add Pathology Test</h2>
+        </div>
+        <form #tf="ngForm" (ngSubmit)="save(0, tf)" novalidate>
+          <div class="field">
+            <label for="test-name">Test name</label>
+            <input id="test-name" name="name" [(ngModel)]="test.name" #nameCtrl="ngModel" placeholder="e.g. Hemoglobin" required>
+            <small class="field-error" *ngIf="nameCtrl.invalid && (nameCtrl.dirty || nameCtrl.touched)">Test name is required.</small>
+          </div>
+
+          <div class="field">
+            <label for="test-code">Test code</label>
+            <input id="test-code" name="code" [(ngModel)]="test.code" #codeCtrl="ngModel" placeholder="e.g. HB001" required>
+            <small class="field-error" *ngIf="codeCtrl.invalid && (codeCtrl.dirty || codeCtrl.touched)">Test code is required.</small>
+          </div>
+
+          <div class="field">
+            <label for="sample-type">Sample type</label>
+            <input id="sample-type" name="sample" [(ngModel)]="test.sampleType" #sampleCtrl="ngModel" placeholder="e.g. Blood" required>
+            <small class="field-error" *ngIf="sampleCtrl.invalid && (sampleCtrl.dirty || sampleCtrl.touched)">Sample type is required.</small>
+          </div>
+
+          <div class="field">
+            <label for="normal-range">Normal reference range</label>
+            <input id="normal-range" name="range" [(ngModel)]="test.normalRange" #rangeCtrl="ngModel" placeholder="e.g. 13-17 g/dL" required>
+            <small class="field-error" *ngIf="rangeCtrl.invalid && (rangeCtrl.dirty || rangeCtrl.touched)">Reference range is required.</small>
+          </div>
+
+          <div class="field">
+            <label for="test-price">Price (INR)</label>
+            <input id="test-price" type="number" min="0" step="0.01" name="price" [(ngModel)]="test.price" #priceCtrl="ngModel" placeholder="e.g. 150" required>
+            <small class="field-error" *ngIf="priceCtrl.invalid && (priceCtrl.dirty || priceCtrl.touched)">Enter a non-negative price.</small>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn primary" [disabled]="busy">
+              {{ busy ? 'Saving...' : 'Add Test' }}
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card">
+        <div class="card-head split">
+          <div>
+            <h2>Available Tests</h2>
+            <span class="muted">{{ tests.length }} matching record(s)</span>
+          </div>
+          <div class="search-box">
+            <input
+              type="search"
+              aria-label="Search tests by name"
+              placeholder="Search by test name"
+              [(ngModel)]="search"
+              (ngModelChange)="onSearchChange()"
+            >
+            <button type="button" class="btn secondary" *ngIf="search" (click)="clearSearch()">Clear</button>
+          </div>
+        </div>
+
+        <div class="table-wrap" *ngIf="tests.length > 0">
+          <table>
+            <thead>
+              <tr>
+                <th>Code</th>
+                <th>Test Name</th>
+                <th>Sample</th>
+                <th>Normal Range</th>
+                <th class="num">Price (INR)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let t of tests">
+                <td class="mono">{{ t.code }}</td>
+                <td>{{ t.name }}</td>
+                <td>{{ t.sampleType }}</td>
+                <td>{{ t.normalRange }}</td>
+                <td class="num">{{ t.price | number:'1.2-2' }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p class="empty-state" *ngIf="!loading && tests.length === 0">
+          No tests match your current criteria. Add a pathology test above or clear the search filter.
+        </p>
+      </section>
+    </ng-container>
+
+    <!-- Screen 2: Test Orders -->
+    <ng-container *ngIf="page === 1">
+      <section class="card">
+        <div class="card-head">
+          <h2>Create Patient Order</h2>
+        </div>
+        <form #of="ngForm" (ngSubmit)="save(1, of)" novalidate>
+          <div class="field">
+            <label for="patient-name">Patient name</label>
+            <input id="patient-name" name="patient" [(ngModel)]="order.patientName" #patientCtrl="ngModel" placeholder="Full name" required>
+            <small class="field-error" *ngIf="patientCtrl.invalid && (patientCtrl.dirty || patientCtrl.touched)">Patient name is required.</small>
+          </div>
+
+          <div class="field">
+            <label for="patient-phone">Phone number</label>
+            <input
+              id="patient-phone"
+              name="phone"
+              type="tel"
+              pattern="^[0-9+\-\s()]{7,20}$"
+              [(ngModel)]="order.phone"
+              #phoneCtrl="ngModel"
+              placeholder="e.g. 9876543210"
+              required
+            >
+            <small class="field-error" *ngIf="phoneCtrl.invalid && (phoneCtrl.dirty || phoneCtrl.touched)">
+              Enter a valid 7 to 20 digit phone number.
+            </small>
+          </div>
+
+          <div class="field">
+            <label for="order-test">Pathology test</label>
+            <select id="order-test" name="test" [(ngModel)]="order.testId" #orderTestCtrl="ngModel" required>
+              <option [ngValue]="null">Select pathology test</option>
+              <option *ngFor="let t of tests" [ngValue]="t.id">{{ t.name }} ({{ t.code }}) | INR {{ t.price }}</option>
+            </select>
+            <small class="field-error" *ngIf="orderTestCtrl.invalid && (orderTestCtrl.dirty || orderTestCtrl.touched)">Select a pathology test.</small>
+          </div>
+
+          <div class="field">
+            <label for="order-date">Order date</label>
+            <input id="order-date" type="date" name="date" [(ngModel)]="order.orderDate" #dateCtrl="ngModel" required>
+            <small class="field-error" *ngIf="dateCtrl.invalid && (dateCtrl.dirty || dateCtrl.touched)">Order date is required.</small>
+          </div>
+
+          <div class="form-actions wide">
+            <button type="submit" class="btn primary" [disabled]="busy || tests.length === 0">
+              {{ busy ? 'Creating...' : 'Create Order' }}
+            </button>
+            <span class="muted" *ngIf="tests.length === 0">Add at least one test in Test Master before creating an order.</span>
+          </div>
+        </form>
+      </section>
+
+      <section class="card">
+        <div class="card-head split">
+          <h2>Today's Orders</h2>
+          <span class="muted">{{ orders.length }} order(s) recorded today</span>
+        </div>
+
+        <div class="table-wrap" *ngIf="orders.length > 0">
+          <table>
+            <thead>
+              <tr>
+                <th>Order Number</th>
+                <th>Patient</th>
+                <th>Phone</th>
+                <th>Test</th>
+                <th>Date</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let o of orders">
+                <td class="mono order-code">{{ o.orderNumber }}</td>
+                <td>{{ o.patientName }}</td>
+                <td>{{ o.phone }}</td>
+                <td>{{ o.test.name }}</td>
+                <td class="num">{{ o.orderDate }}</td>
+                <td>
+                  <span class="badge" [class.badge-complete]="o.status === 'COMPLETED'">{{ o.status }}</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p class="empty-state" *ngIf="!loading && orders.length === 0">
+          No patient orders recorded for today yet.
+        </p>
+      </section>
+    </ng-container>
+
+    <!-- Screen 3: Result Entry -->
+    <ng-container *ngIf="page === 2">
+      <section class="card">
+        <div class="card-head">
+          <h2>Enter Test Result</h2>
+        </div>
+        <form #rf="ngForm" (ngSubmit)="save(2, rf)" novalidate>
+          <div class="field wide">
+            <label for="pending-order">Pending order</label>
+            <select id="pending-order" name="order" [(ngModel)]="result.orderId" #pendingCtrl="ngModel" required>
+              <option [ngValue]="null">Select pending order</option>
+              <option *ngFor="let o of pending" [ngValue]="o.id">
+                {{ o.patientName }} | {{ o.test.name }} | {{ o.orderNumber }}
+              </option>
+            </select>
+            <small class="field-error" *ngIf="pendingCtrl.invalid && (pendingCtrl.dirty || pendingCtrl.touched)">Select a pending order.</small>
+          </div>
+
+          <div class="context-strip wide" *ngIf="selected">
+            <div><strong>Patient:</strong> {{ selected.patientName }}</div>
+            <div><strong>Test:</strong> {{ selected.test.name }} ({{ selected.test.code }})</div>
+            <div><strong>Sample:</strong> {{ selected.test.sampleType }}</div>
+            <div><strong>Reference range:</strong> {{ selected.test.normalRange }}</div>
+          </div>
+
+          <div class="field">
+            <label for="result-value">Observed result value</label>
+            <input id="result-value" name="value" [(ngModel)]="result.resultValue" #resultCtrl="ngModel" placeholder="e.g. 14.5 g/dL" required>
+            <small class="field-error" *ngIf="resultCtrl.invalid && (resultCtrl.dirty || resultCtrl.touched)">Result value is required.</small>
+          </div>
+
+          <div class="field">
+            <label for="tech-notes">Technician notes</label>
+            <textarea id="tech-notes" name="notes" [(ngModel)]="result.technicianNotes" placeholder="Optional clinical observations"></textarea>
+          </div>
+
+          <div class="form-actions wide">
+            <button type="submit" class="btn primary" [disabled]="busy || pending.length === 0">
+              {{ busy ? 'Saving...' : 'Save and Complete' }}
+            </button>
+            <span class="muted" *ngIf="pending.length === 0">No pending orders available for result entry.</span>
+          </div>
+        </form>
+      </section>
+
+      <section class="card">
+        <div class="card-head split">
+          <h2>Completed Results</h2>
+          <span class="muted">{{ results.length }} completed report(s)</span>
+        </div>
+
+        <div class="table-wrap" *ngIf="results.length > 0">
+          <table>
+            <thead>
+              <tr>
+                <th>Order Number</th>
+                <th>Patient</th>
+                <th>Test</th>
+                <th>Result</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let r of results">
+                <td class="mono order-code">{{ r.order.orderNumber }}</td>
+                <td>{{ r.order.patientName }}</td>
+                <td>{{ r.order.test.name }}</td>
+                <td><strong>{{ r.resultValue }}</strong></td>
+                <td>
+                  <button type="button" class="btn secondary" (click)="report = r">View Report</button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p class="empty-state" *ngIf="!loading && results.length === 0">
+          No completed results available yet.
+        </p>
+      </section>
+
+      <section id="report" class="card report-card" *ngIf="report as r">
+        <div class="report-header">
+          <div>
+            <small class="breadcrumb">PATHOCARE DIAGNOSTICS</small>
+            <h2>Pathology Lab Report</h2>
+          </div>
+          <span class="badge badge-complete">COMPLETED</span>
+        </div>
+
+        <div class="report-meta">
+          <div><span>Order Number</span><strong class="mono">{{ r.order.orderNumber }}</strong></div>
+          <div><span>Report Date</span><strong>{{ r.order.orderDate }}</strong></div>
+          <div><span>Patient Name</span><strong>{{ r.order.patientName }}</strong></div>
+          <div><span>Contact Phone</span><strong>{{ r.order.phone }}</strong></div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Test Parameter</th>
+                <th>Sample Type</th>
+                <th>Observed Result</th>
+                <th>Reference Range</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>{{ r.order.test.name }} ({{ r.order.test.code }})</td>
+                <td>{{ r.order.test.sampleType }}</td>
+                <td><strong>{{ r.resultValue }}</strong></td>
+                <td>{{ r.order.test.normalRange }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="report-notes">
+          <strong>Technician Notes:</strong>
+          <span>{{ r.technicianNotes || 'None recorded' }}</span>
+        </div>
+
+        <div class="report-actions">
+          <button type="button" class="btn primary" (click)="print()">Print / Save PDF</button>
+          <button type="button" class="btn secondary" (click)="report = null">Close</button>
+        </div>
+      </section>
+    </ng-container>
+  </main>
+</div>
